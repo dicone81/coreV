@@ -16,9 +16,11 @@
   .labels { position: absolute; inset: 0; pointer-events: none; }
   aside, #timeline { position: fixed; background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 10px; }
   aside { top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; padding: 14px 16px; scrollbar-width: thin; }
-  #metrics { left: 16px; width: 300px; }
-  #controls { right: 16px; width: 280px; }
-  #timeline { left: 332px; right: 312px; bottom: 16px; padding: 10px 14px 12px; }
+  #metrics { left: 16px; width: 310px; }
+  #controls { right: 16px; width: 340px; }
+  #timeline { left: 342px; right: 372px; bottom: 16px; padding: 10px 14px 12px; }
+  #seg-run button { white-space: nowrap; padding: 7px 2px; }
+  #seg-run button small { white-space: nowrap; font-size: 10px; }
   h1 { font-size: 15px; font-weight: 600; margin: 0; }
   h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); margin: 0 0 6px; }
   section { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
@@ -26,13 +28,15 @@
   dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; margin: 0; align-items: center; }
   dt { color: var(--ink-2); }
   dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
-  .compare { display: grid; grid-template-columns: 38px 1fr 58px; gap: 4px 8px; align-items: center; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .compare { display: grid; grid-template-columns: 30px 1fr 62px; gap: 4px 8px; align-items: center; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .compare .lab { color: var(--ink-2); }
   .compare .lab.on { color: var(--ink); font-weight: 600; }
   .compare .track2 { height: 8px; background: rgba(255,255,255,.06); border-radius: 4px; position: relative; }
   .compare .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--series); }
   .compare .fill.on { background: var(--accent); }
   .compare .val { text-align: right; }
+  .compare .tick { position: absolute; top: -3px; bottom: -3px; width: 1.5px; background: var(--ink-2); }
+  .cards .vs { align-self: center; color: var(--ink-3); font-size: 15px; font-weight: 600; letter-spacing: .08em; padding: 0 2px; }
   .seg { display: flex; gap: 2px; background: rgba(255,255,255,.04); border-radius: 7px; padding: 2px; margin-bottom: 8px; }
   .seg button { flex: 1; border: 0; background: transparent; color: var(--ink-2); padding: 6px 4px; border-radius: 5px;
     font: inherit; font-size: 12px; cursor: pointer; line-height: 1.25; }
@@ -46,7 +50,7 @@
   .plain:hover { color: var(--ink); }
   label.toggle { display: flex; align-items: center; gap: 8px; color: var(--ink-2); cursor: pointer; margin: 4px 0; }
   .note { color: var(--ink-3); font-size: 11.5px; margin: 6px 0 0; }
-  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .cards { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; }
   .card { border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; cursor: pointer; }
   .card.sel { border-color: rgba(255,176,102,.55); }
   .card .head { display: flex; justify-content: space-between; align-items: baseline; }
@@ -103,25 +107,41 @@
 </div>
 
 <aside id="metrics">
-  <h1>Pit · neck · upper room</h1>
-  <p class="small" id="run-info"></p>
-  <section><h2>The neck</h2><dl id="m-neck"></dl></section>
-  <section><h2>Neck effect: upper room vs pit</h2><dl id="m-effect"></dl>
-    <p class="small" style="margin-top:8px">Upper room level relative to the pit, by neck (500 Hz–1 kHz)</p>
-    <div class="compare" id="m-compare"></div>
+  <h1>How the neck shapes the sound</h1>
+  <p class="small">Four neck versions of different width and form. All sound reaches the upper room through the neck, so the
+    neck decides how the pit and the upper room are connected.</p>
+  <section>
+    <h2>Pit vs upper room</h2>
+    <p class="small">How much quieter the upper room is than the pit. Longer bar = more sound passes through the neck.</p>
+    <div class="compare" id="c-coupling"></div>
   </section>
-  <section><h2>Reverb and clarity</h2><dl id="m-rev"></dl></section>
-  <section><h2>Bass (wave simulation)</h2><dl id="m-bass"></dl></section>
-  <p class="note">Pachyderm ray tracing, 500 Hz–1 kHz average, unless marked bass. Lengths in feet.</p>
+  <section>
+    <h2>Helmholtz effect</h2>
+    <p class="small">Like blowing across a bottle, the air in the neck resonates at one low frequency. Wider necks resonate
+      higher. All four sit below hearing: felt as pressure, not heard.</p>
+    <div class="compare" id="c-helm"></div>
+  </section>
+  <section>
+    <h2>Double slope</h2>
+    <p class="small">A two-stage fade: the pit dies away first, then the upper room's longer "bloom" takes over.
+      Higher is stronger; 1.3× (the tick) is where you start to hear it.</p>
+    <div class="compare" id="c-ds"></div>
+    <p class="note" id="ds-note"></p>
+  </section>
+  <section>
+    <h2>Selected neck <span id="sel-name" style="color:var(--accent)"></span></h2>
+    <dl id="m-sel"></dl>
+  </section>
+  <p class="note">Orange = the neck you've selected (not necessarily the best). Lengths in feet.</p>
   <details class="glossary">
     <summary>Glossary</summary>
     <dl class="gl">
-      <dt>Neck effect</dt><dd>How much quieter the upper room is than the pit. All sound reaches the upper room through the neck, so a wider neck lets more through.</dd>
-      <dt>RT (T30)</dt><dd>Reverberation time: how long a sound takes to fade away (by 60 dB) after it stops. Longer means more reverberant.</dd>
-      <dt>EDT</dt><dd>Early decay time: the same idea, from only the first part of the fade. It's the reverberance you notice while music plays.</dd>
-      <dt>C80</dt><dd>Clarity: sound arriving in the first 80 ms against everything after, in dB. Higher means notes stay distinct; lower means they blend.</dd>
-      <dt>Double slope</dt><dd>How much slower the late decay is than the early decay. 1.3× or more is an audible "bloom".</dd>
-      <dt>Bass</dt><dd>Below about 180 Hz sound behaves as waves the size of the room, so these values come from a wave simulation instead of ray tracing.</dd>
+      <dt>Pit vs upper room</dt><dd>The level difference between the two rooms. The neck is the only way sound gets upstairs, so its size sets this number.</dd>
+      <dt>Helmholtz effect</dt><dd>The neck and the rooms around it resonate together, like a bottle you blow across. The resonance here is a few hertz: too low to hear, but it can be felt as pressure.</dd>
+      <dt>Double slope</dt><dd>A fade in two stages: a quicker first drop, then a slower tail from the upper room. It needs the pit to be "deader" (more absorptive) than the upper room.</dd>
+      <dt>Reverb</dt><dd>How long sound lingers after it stops, in seconds.</dd>
+      <dt>Clarity</dt><dd>Whether notes stay distinct (clear) or run into each other (blended).</dd>
+      <dt>Resonance</dt><dd>A space ringing at particular pitches. Different from reverb, which is how long all sound lingers.</dd>
     </dl>
   </details>
 </aside>
@@ -129,6 +149,12 @@
 <aside id="controls">
   <h2>Neck</h2><div class="seg" id="seg-run"></div>
   <p class="note" id="neck-note"></p>
+  <p class="note">Ordered from the narrowest opening to the widest.</p>
+  <section>
+    <h2>Absorptive panels in the pit</h2>
+    <div class="seg" id="seg-panels"></div>
+    <p class="note" id="panel-note"></p>
+  </section>
   <section>
     <h2>Listen</h2>
     <div class="seg" id="seg-clip"></div>
@@ -174,7 +200,10 @@ const ft1 = v => (+v).toFixed(1);
 const neckLabel = id => { const n = M.runs[id].neck; return n.shape === 'flared' ? `${ft1(n.d_bottom)}→${ft1(n.d_top)} ft` : `${ft1(n.d_bottom)} ft`; };
 
 const state = { run: ORDER.includes(params.get('run')) ? params.get('run') : (ORDER.includes('N2') ? 'N2' : ORDER[0]),
+  panels: params.get('panels') === 'on' ? 'on' : 'off',
   listener: PIT, clip: 'piano', loop: 'full', dry: false, u: 0, playing: true };
+const hasPanels = id => `${id}_P` in M.runs;
+const runId = (id = state.run, panels = state.panels) => (panels === 'on' && hasPanels(id) ? `${id}_P` : id);   // data id
 
 // --- data loading (plain scripts, so the site also opens from disk) -------------------------------
 const scripts = {};
@@ -187,7 +216,7 @@ function loadScript(src) {
   return scripts[src];
 }
 const V = `?v=${M.build ?? 0}`;
-const getGeo = async id => (await loadScript(`data/geo_${id}.js${V}`), window.PACH.geo[id]);
+const getGeo = async id => (await loadScript(`data/geo_${id}.js${V}`), window.PACH.geo[id]);   // geometry: base neck id
 const getRun = async id => (await loadScript(`data/run_${id}.js${V}`), window.PACH.runs[id]);
 const getLow = async id => { try { await loadScript(`data/lowfreq_${id}.js${V}`); return window.PACH.lowfreq[id]; } catch { return null; } };
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -222,6 +251,7 @@ function levelDb(run, keys) {   // broadband (250 Hz-4 kHz) energy, smoothed ove
 
 // --- clock: first 200 ms in slow motion, then accelerating -----------------------------------------
 const DURATION = 16, US = 0.4, TS = 0.2;
+const STOP_DB = 30, STOP_DB_LIVE = 35;   // dB below the loudest moment where the animation / playback stops
 const tOfU = (u, T) => (u < US ? TS * u / US : TS + (T - TS) * ((u - US) / (1 - US)) ** 2);
 const uOfT = (t, T) => (t < TS ? US * t / TS : US + (1 - US) * Math.sqrt(Math.min(1, (t - TS) / (T - TS))));
 const rate = (u, T) => (u < US ? TS / US : 2 * (T - TS) * (u - US) / (1 - US) ** 2) / DURATION;
@@ -260,6 +290,32 @@ const LAYER_STYLE = {
   rammed_earth: { color: 0xc9a27a, opacity: 0.07, edge: 0.32 },
 };
 let room = null;
+// Pit wall panels (shown when panels are on): vertical concrete faces below the neck, full height.
+function panelMesh(geo, neck) {
+  const L = geo.layers.concrete;
+  if (!L) return null;
+  const q = int32(L.pos), idx = L.wide ? uint32(L.idx) : uint16(L.idx), pos = [];
+  const P = i => [q[i * 3] * geo.scale, q[i * 3 + 1] * geo.scale, q[i * 3 + 2] * geo.scale];
+  for (let k = 0; k < idx.length; k += 3) {
+    const a = P(idx[k]), b = P(idx[k + 1]), c = P(idx[k + 2]);
+    if (Math.max(a[2], b[2], c[2]) > neck.z_bottom - 0.05) continue;
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    if (Math.abs(n[2]) / (Math.hypot(...n) || 1) > 0.3) continue;            // walls only, not floor or ceiling
+    for (const p of [a, b, c]) { const w = toV(p); pos.push(w.x, w.y, w.z); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  const grp = new THREE.Group();
+  grp.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x55b3a6, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })));
+  grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 28), new THREE.LineBasicMaterial({ color: 0x55b3a6, transparent: true, opacity: 0.55 })));
+  return grp;
+}
+let panels3d = null;
+function showPanels(geo, neck) {
+  if (panels3d) { scene.remove(panels3d); panels3d.traverse(o => o.geometry?.dispose()); panels3d = null; }
+  if (state.panels === 'on') { panels3d = panelMesh(geo, neck); if (panels3d) scene.add(panels3d); }
+}
 function buildRoom(geo) {
   if (room) { scene.remove(room); room.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); }
   room = new THREE.Group();
@@ -345,7 +401,12 @@ let env = null, run = null, lowfreq = null;
 function buildEnvelopes() {
   const pit = levelDb(run, [`${SRC}-${PIT}`]), up = levelDb(run, [`${SRC}-${UP}`]);
   const lis = Object.fromEntries(LIS.map(l => [l, l === PIT ? pit : up]));
-  env = { pit, up, lis, ref: M.level_ref, bin: run.bin, n: run.nbins, T: run.nbins * run.bin };
+  // Stop the clock once both rooms have fallen STOP_DB below their loudest moment: barely audible from there on.
+  let peak = -Infinity, iPeak = 0;
+  for (let i = 0; i < run.nbins; i++) { const v = Math.max(pit[i], up[i]); if (v > peak) { peak = v; iPeak = i; } }
+  let iEnd = run.nbins - 1;
+  for (let i = iPeak; i < run.nbins; i++) if (Math.max(pit[i], up[i]) < peak - STOP_DB) { iEnd = i; break; }
+  env = { pit, up, lis, ref: M.level_ref, bin: run.bin, n: run.nbins, T: Math.max(1, (iEnd + 1) * run.bin) };
 }
 const atT = (arr, t) => arr[Math.min(env.n - 1, Math.max(0, Math.floor(t / env.bin)))] - env.ref;
 const RANGE = 36, FRONT_W = 3.0;
@@ -378,12 +439,13 @@ function buildTimeline() {
   }
   $('slow').style.width = `${US * 100}%`;
 }
+const title = l => (M.listeners[l].label === 'pit' ? 'Pit' : 'Upper room');
 $('cards').innerHTML = LIS.map(l => `
   <div class="card" data-l="${l}">
-    <div class="head"><span><b>${l}</b> <span class="small">${M.listeners[l].label}</span></span><span class="now" id="now-${l}">–</span></div>
+    <div class="head"><span><b>${title(l)}</b> <span class="small">${l}</span></span><span class="now" id="now-${l}">–</span></div>
     <canvas id="cv-${l}" width="640" height="128"></canvas>
     <div class="final" id="fin-${l}"></div>
-  </div>`).join('');
+  </div>`).join('<div class="vs">vs</div>');
 $('cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) set({ listener: c.dataset.l }); });
 function grid(g, W, H, y) {
   g.clearRect(0, 0, W, H);
@@ -394,8 +456,8 @@ function grid(g, W, H, y) {
 }
 function finalText(l) {
   const m = run.pairs[`${SRC}-${l}`].m;
-  let s = `RT ${fmtS(m.t30)} · EDT ${fmtS(m.edt)}<br>C80 ${fmtDb(m.c80)} · double slope ${m.bend ? m.bend.toFixed(2) + '×' : '–'}`;
-  if (l === UP) s += `<br>${fmtDb(m.level - run.pairs[`${SRC}-${PIT}`].m.level)} vs the pit`;
+  let s = `Reverb ${fmtS(m.t30)} · clarity: ${clarityWord(m.c80)}`;
+  if (l === UP) s += `<br>${Math.abs(m.level - run.pairs[`${SRC}-${PIT}`].m.level).toFixed(1)} dB quieter than the pit`;
   return s;
 }
 function drawCards(u) {
@@ -427,50 +489,58 @@ function drawCards(u) {
 
 // --- metrics panel -------------------------------------------------------------------------------------
 const row = (label, value, title = '') => `<dt title="${title}">${label}</dt><dd>${value}</dd>`;
-function bandAvg(arr, bands, lo, hi) { const v = arr.filter((_, i) => bands[i] >= lo && bands[i] <= hi); return v.reduce((a, b) => a + b, 0) / v.length; }
+const clarityWord = c => (c == null ? '–' : c >= 0 ? 'clear' : c >= -3 ? 'fairly clear' : c >= -6 ? 'blended' : 'very blended');
+
+// Helmholtz resonance of the neck between the two rooms: f = c/2pi * sqrt((1/V_pit + 1/V_upper) / (L/A)),
+// with L/A for a straight or conical neck plus end corrections (0.85 r / A at each end).
+function helmholtz(id) {
+  const n = M.runs[id].neck, v = M.runs[id].volume, r1 = n.d_bottom / 2, r2 = n.d_top / 2;
+  const LA = n.length / (Math.PI * r1 * r2) + 0.85 * (r1 / (Math.PI * r1 * r1) + r2 / (Math.PI * r2 * r2));
+  return C / (2 * Math.PI) * Math.sqrt((1 / v.pit + 1 / v.upper) / LA);
+}
+
+// One comparison: a bar per neck, the selected one in orange; optional tick (threshold).
+function compare(el, vals, lo, hi, fmt, tick) {
+  $(el).innerHTML = ORDER.map(id => {
+    const v = vals[id], on = id === state.run, w = v == null ? 0 : Math.max(3, Math.min(100, (v - lo) / (hi - lo) * 100));
+    const t = tick != null ? `<span class="tick" style="left:${(tick - lo) / (hi - lo) * 100}%"></span>` : '';
+    return `<span class="lab ${on ? 'on' : ''}">${id}</span><span class="track2"><span class="fill ${on ? 'on' : ''}" style="width:${w}%"></span>${t}</span>
+      <span class="val">${v == null ? '…' : fmt(v)}</span>`;
+  }).join('');
+}
+
+const summary = {};   // per neck: coupling (dB), double slope (x), loaded lazily
 function renderMetrics() {
   const n = M.runs[state.run].neck, m = l => run.pairs[`${SRC}-${l}`].m;
-  const area = Math.PI * (n.d_bottom / 2) ** 2;
-  $('m-neck').innerHTML =
-    row('Opening at the bottom', `${ft1(n.d_bottom)} ft across`) +
-    row('Opening at the top', `${ft1(n.d_top)} ft across`) +
-    row('Shape', n.shape) + row('Length', `${n.length} ft`) +
-    row('Narrowest opening area', `${Math.round(area)} ft²`);
-  const eff = m(UP).level - m(PIT).level;
-  $('m-effect').innerHTML =
-    row('Upper room vs pit', fmtDb(eff), 'How much quieter the upper room is than the pit, 500 Hz–1 kHz') +
-    row('Upper room clarity (C80)', fmtDb(m(UP).c80)) +
-    row('Upper room early decay', fmtS(m(UP).edt));
-  // comparison across all necks (each run's own value, loaded lazily)
-  const vals = ORDER.map(id => [id, effectCache[id]]);
-  const known = vals.filter(([, v]) => v != null).map(([, v]) => v);
-  const lo = Math.min(...known, -30), hi = Math.max(...known, 0);
-  $('m-compare').innerHTML = vals.map(([id, v]) => {
-    const w = v == null ? 0 : Math.max(4, (v - lo) / (hi - lo) * 100), on = id === state.run;
-    return `<span class="lab ${on ? 'on' : ''}">${id}</span><span class="track2"><span class="fill ${on ? 'on' : ''}" style="width:${w}%"></span></span>
-      <span class="val">${v == null ? '…' : fmtDb(v)}</span>`;
-  }).join('');
-  $('m-rev').innerHTML =
-    row('RT pit (T30)', fmtS(m(PIT).t30)) + row('RT upper room (T30)', fmtS(m(UP).t30)) +
-    row('EDT pit', fmtS(m(PIT).edt)) + row('C80 pit', fmtDb(m(PIT).c80)) +
-    row('Double slope (pit)', m(PIT).bend ? `${m(PIT).bend.toFixed(2)}×` : '–', 'Late/early decay slope; 1.3 or more is audible');
-  const lf = M.runs[state.run].lowfreq?.[SRC];
-  if (lf) {
-    const b = lf.bands_hz, up = bandAvg(lf.levels[UP], b, 25, 180) - bandAvg(lf.levels[PIT], b, 25, 180);
-    $('m-bass').innerHTML =
-      row('Upper room vs pit, 25–180 Hz', fmtDb(up)) +
-      row('Bass RT pit, 63 / 125 Hz', `${fmtS(lf.rt[PIT]?.['63'])} / ${fmtS(lf.rt[PIT]?.['125'])}`) +
-      row('Bass RT upper, 63 / 125 Hz', `${fmtS(lf.rt[UP]?.['63'])} / ${fmtS(lf.rt[UP]?.['125'])}`);
-  } else $('m-bass').innerHTML = row('Bass', 'wave simulation pending');
-  $('run-info').textContent = `${state.run} · ${n.shape} neck, ${neckLabel(state.run)} · IR ${M.runs[state.run].cutoff / 1000} s`;
-  $('neck-note').textContent = `Neck ${n.length} ft long. Ordered from the narrowest opening to the widest.`;
+  const coupling = Object.fromEntries(ORDER.map(id => [id, summary[runId(id)]?.coupling]));
+  compare('c-coupling', coupling, -12, 0, v => `${Math.abs(v).toFixed(1)} dB`);
+  compare('c-helm', Object.fromEntries(ORDER.map(id => [id, helmholtz(id)])), 0, 5, v => `${v.toFixed(1)} Hz`);
+  const ds = Object.fromEntries(ORDER.map(id => [id, summary[runId(id)]?.ds]));
+  compare('c-ds', ds, 0.8, 1.8, v => `${v.toFixed(2)}×`, 1.3);
+  const known = Object.entries(ds).filter(([, v]) => v != null);
+  const passing = known.filter(([, v]) => v >= 1.3).map(([id]) => id);
+  $('ds-note').textContent = state.panels === 'on'
+    ? (passing.length ? `With pit panels, ${passing.join(', ')} reach${passing.length === 1 ? 'es' : ''} 1.3×: the pit now fades faster than the upper room, whose longer tail returns through the neck. Wider necks give a stronger bloom.` : '')
+    : (known.length && Math.max(...known.map(([, v]) => v)) < 1.3
+      ? `None of the four necks reaches 1.3× without panels: both rooms fade at about the same speed (${fmtS(m(PIT).t30)}). Turn on the pit panels to see the double slope appear.`
+      : '');
+  $('panel-note').textContent = state.panels === 'on'
+    ? `Full-height panels on all pit walls (about ${Math.round(M.runs[runId()].panels?.area_ft2 ?? 0).toLocaleString('en-US')} ft²), not on the floor or ceiling. Estimated from the measured runs: confirm with a Pachyderm run.`
+    : 'Bare walls, as simulated in Pachyderm.';
+  $('sel-name').textContent = `${state.run}${state.panels === 'on' ? ' + panels (estimate)' : ''}`;
+  $('m-sel').innerHTML =
+    row('Reverb, pit', fmtS(m(PIT).t30), 'How long sound lingers (time to fade by 60 dB)') +
+    row('Reverb, upper room', fmtS(m(UP).t30)) +
+    row('Clarity, pit', clarityWord(m(PIT).c80), `C80 ${fmtDb(m(PIT).c80)}`) +
+    row('Clarity, upper room', clarityWord(m(UP).c80), `C80 ${fmtDb(m(UP).c80)}`);
+  $('neck-note').textContent = `${state.run}: ${n.shape} neck, ${ft1(n.d_bottom)} ft across at the bottom` +
+    (n.shape === 'flared' ? `, opening to ${ft1(n.d_top)} ft at the top` : '') + `, ${ft1(n.length)} ft long.`;
 }
-const effectCache = {};
-async function fillEffects() {
-  for (const id of ORDER) {
-    if (effectCache[id] != null) continue;
+async function fillSummary() {
+  for (const base of ORDER) for (const id of [base, `${base}_P`]) {
+    if (summary[id] || !(id in M.runs)) continue;
     const r = await getRun(id), m = l => r.pairs[`${SRC}-${l}`].m;
-    effectCache[id] = m(UP).level - m(PIT).level;
+    summary[id] = { coupling: m(UP).level - m(PIT).level, ds: Math.max(m(PIT).bend ?? 1, m(UP).bend ?? 1) };
   }
   if (run) renderMetrics();
 }
@@ -484,6 +554,7 @@ function seg(id, items, key) {
 }
 const painters = [
   seg('seg-run', ORDER.map(id => [id, id, neckLabel(id)]), 'run'),
+  seg('seg-panels', [['off', 'Off', 'as simulated'], ['on', 'On', 'estimate']], 'panels'),
   seg('seg-clip', [['piano', 'Piano'], ['cello', 'Cello'], ['song', 'Song']], 'clip'),
   seg('seg-loop', [['full', 'Full'], ['60', '1 min loop'], ['30', '30 s loop']], 'loop'),
   seg('seg-L', LIS.map(l => [l, l, M.listeners[l].label]), 'listener'),
@@ -502,16 +573,17 @@ async function set(patch) {
   $('loop-row').hidden = state.clip !== 'song';
   $('play').textContent = live ? `■ Stop (${state.listener})` : `▶ Play at ${state.listener}`;
   paintMarkers();
-  if (live && (prev.clip !== state.clip || prev.loop !== state.loop || prev.run !== state.run)) stopAudio();
+  const changed = runId(prev.run, prev.panels) !== runId();
+  if (live && (prev.clip !== state.clip || prev.loop !== state.loop || changed)) stopAudio();
   else if (live) routeLive();
-  if (prev.run === state.run && run) { if (!live) drawCards(state.u); return; }
+  if (!changed && run) { if (!live) drawCards(state.u); return; }
   const token = ++loadToken;
   $('loading').style.display = 'block';
-  const [geo, r, low] = await Promise.all([getGeo(state.run), getRun(state.run), getLow(state.run)]);
+  const [geo, r, low] = await Promise.all([getGeo(state.run), getRun(runId()), getLow(runId())]);
   if (token !== loadToken) return;
   $('loading').style.display = 'none';
   run = r; lowfreq = low;
-  buildRoom(geo); buildField(geo, M.runs[state.run].neck);
+  buildRoom(geo); buildField(geo, M.runs[state.run].neck); showPanels(geo, M.runs[state.run].neck);
   buildEnvelopes(); buildTimeline(); renderMetrics();
   state.u = 0; state.playing = true; field.shown.fill(0);
   if (startU != null) { state.u = startU; state.playing = false; startU = null; }
@@ -662,8 +734,8 @@ async function playInner(token, resumed) {
   field?.shown.fill(0);
   $('audio-status').textContent = loopLen ? `Looping the first ${loopLen} s of the song.` : '';
   $('play').textContent = `■ Stop (${state.listener})`;
-  const tail = Math.min(12, outs[state.listener].buffer.duration);
-  src.onended = () => setTimeout(() => { if (live?.token === token) stopAudio(); }, tail * 1000);
+  // After the recording ends, stop once the room has gone quiet (see updateLive), or after 8 s at most.
+  src.onended = () => { if (live?.token === token) { live.ended = true; setTimeout(() => { if (live?.token === token) stopAudio(); }, 8000); } };
 }
 function routeLive() {
   if (!live) return;
@@ -691,6 +763,8 @@ function updateLive(dt) {
   const L = live.level, ease = 1 - Math.exp(-dt / 0.06);
   for (const k of ['dry', ...LIS]) L[k] += (rmsDb(live.meters[k], live.buf) - L[k]) * ease;
   live.ref = Math.max(live.ref - 1.5 * dt, ...LIS.map(l => L[l]), L.dry - 6);
+  live.peak = Math.max(live.peak ?? -99, ...LIS.map(l => L[l]));
+  if (live.ended && Math.max(...LIS.map(l => L[l])) < live.peak - STOP_DB_LIVE) { stopAudio(); return; }
   for (const l of LIS) { live.trace[l].push(L[l] - live.ref); if (live.trace[l].length > 360) live.trace[l].shift(); }
   const glow = field.points.geometry.attributes.glow;
   const pit = L[PIT] - live.ref, up = L[UP] - live.ref, dry = L.dry - live.ref, fe = 1 - Math.exp(-dt / 0.08);
@@ -741,7 +815,7 @@ const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.1);
   $('track').classList.toggle('live', !!live);
-  if (live && field) { updateLive(dt); drawLiveCards(); }
+  if (live && field) { updateLive(dt); if (live) drawLiveCards(); }
   else if (env && field) {
     if (state.playing) { state.u = Math.min(1, state.u + dt / DURATION); if (state.u >= 1) { state.playing = false; paintClock(); } }
     updateField(tOfU(state.u, env.T), dt);
@@ -751,7 +825,7 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
 });
-set({}).then(fillEffects);
+set({}).then(fillSummary);
 </script>
 </body>
 </html>
